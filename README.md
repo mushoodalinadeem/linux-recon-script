@@ -85,4 +85,4 @@ Reports may contain usernames, command arguments and other private data. Keep th
 
 ## Author
 
-[Mushood Ali Nadeem](https://github.com/mushoodalinadeem) · Little Journey, Week 1
+[Mushood Ali Nadeem](https://github.com/mushoodalinadeem)
