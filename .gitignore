@@ -1,4 +1,18 @@
-*.tmp
-*.log
+# Generated system reports and local output directories
+recon_report.txt
 /tmp/
+/reports/
 
+# Local environment variables and overrides
+.env
+.env.*
+
+# VS Code workspace settings
+.vscode/
+
+# Log files
+*.log
+
+# Temporary files and editor backups
+*.tmp
+*~
