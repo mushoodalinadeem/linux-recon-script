@@ -1,40 +1,88 @@
 # Linux Recon Script
 
-A Bash script that automates basic Linux system reconnaissance — the first step
-of almost every internal security engagement.
+## Overview
 
-## What it does
+A Bash learning project that writes a plain-text snapshot of a local Linux system. The report is intended for private review on your own machine.
 
-The script collects the following information and writes it into a single report:
+## Features
 
-- Hostname
-- Operating System version
-- Kernel version
-- Currently logged-in users
-- Listening network ports
-- Top running processes
-- Disk usage
-
-## Usage
-
-```bash
-chmod +x recon.sh
-./recon.sh
-```
-
-The report is saved to `/tmp/recon_report.txt`.
+- System information, including the hostname, operating system and kernel version
+- Login sessions and local service information
+- A CPU usage snapshot of up to ten processes and a disk usage summary
 
 ## Requirements
 
-- A Linux system with standard coreutils (`ss`, `df`, `who`, `ps`)
-- Write access to `/tmp` (the script checks this and exits with status 1 if missing)
+The script uses Bash and reads Linux system information from `/etc/os-release`. On Arch Linux and EndeavourOS, the commands come from these packages.
 
-## Why this exists
+| Package | Commands |
+| --- | --- |
+| bash | bash |
+| coreutils | cut, date, df, dirname, head, uname, who |
+| inetutils | hostname |
+| iproute2 | ss |
+| procps-ng | ps |
+| grep | grep |
+| gawk or another awk provider | awk |
 
-Every red team / pentest engagement starts with recon. This script automates
-the first five minutes of that process, and demonstrates functional, modular
-Bash scripting (one function per check).
+The script checks for `awk` at startup even though the report functions currently do not use it.
 
-## Disclaimer
+## Installation
 
-For use only on systems you own or have explicit written authorisation to test.
+Clone the repository into a new directory with Git.
+
+```sh
+git clone https://github.com/mushoodalinadeem/linux-recon-script.git
+cd linux-recon-script
+bash -n recon.sh
+```
+
+The syntax check succeeds silently. It does not generate a report or test runtime dependencies. No background service is required.
+
+## Usage
+
+Use a normal user account on a machine you own or have permission to administer. The script accepts an optional output file path. The default is `/tmp/recon_report.txt`. An existing file at the chosen path can be overwritten.
+
+For a private local report, use a fresh directory outside the repository and restrict permissions to your account.
+
+```sh
+(
+  umask 077
+  report_dir=$(mktemp -d "$HOME/linux-report.XXXXXXXX") || exit 1
+  bash recon.sh "$report_dir/recon_report.txt" &&
+    printf 'Report path = %s\n' "$report_dir/recon_report.txt"
+)
+```
+
+This example also requires `mktemp` from coreutils. The subshell keeps the permission change local to this example.
+
+## Example output
+
+Fictional excerpt with identifying details omitted.
+
+```text
+[1] SYSTEM INFORMATION
+Hostname: example-host
+OS: Example Linux
+Kernel: example-version
+
+[2] USERS (who)
+(no interactive login session found)
+```
+
+## Error handling
+
+A missing command in the startup checklist or a failed directory write check produces an error on standard error and exit status 1. Check the named dependency or choose an existing directory you own. The shell can still fail to open the output file even when its parent directory is writable.
+
+## Security and privacy
+
+Reports may contain usernames, command arguments and other private data. Keep them off GitHub and redact any excerpts before sharing. Avoid predictable filenames in shared directories. The ignore rules cover the default filename and selected folders. A custom filename may still be tracked. Review staged changes with `git diff --cached` before committing.
+
+## Limitations
+
+- The startup checklist omits `date`, `cut` and `df`. A success footer does not guarantee every section completed.
+- Login records can be empty, and some process details may be unavailable to a normal user.
+- The report is a point-in-time snapshot. It does not provide continuous monitoring.
+
+## Author
+
+[Mushood Ali Nadeem](https://github.com/mushoodalinadeem) · Little Journey, Week 1
